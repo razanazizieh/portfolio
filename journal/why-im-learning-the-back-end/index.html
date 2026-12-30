@@ -31,175 +31,174 @@
         }
       });
     </script>
-    <title>Razan Azizieh, Front-end Developer</title>
+    <title>Razan Azizieh — Developer</title>
     <meta
       name="description"
-      content="Razan Azizieh is a Front-end Developer with a background in mathematics and informatics, building interfaces with React and distributed systems."
+      content="Developer in Damascus building React interfaces with an eye for detail. Background in mathematics and computer science."
     />
+    <meta name="author" content="Razan Azizieh" />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://razanazizieh.github.io/portfolio/" />
 
     <!-- Favicons & App Icons -->
-    <link rel="icon" href="/portfolio/favicon.ico?v=5" sizes="48x48" />
-    <link rel="icon" type="image/svg+xml" href="/portfolio/favicon.svg?v=5" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/portfolio/favicon-96x96.png?v=5" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/portfolio/apple-touch-icon.png?v=5" />
-    <link rel="manifest" href="/portfolio/site.webmanifest?v=5" />
+    <link rel="icon" href="/portfolio/favicon.ico?v=6" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/portfolio/favicon.svg?v=6" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/portfolio/favicon-96x96.png?v=6" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/portfolio/apple-touch-icon.png?v=6" />
+    <link rel="manifest" href="/portfolio/site.webmanifest?v=6" />
     <meta name="theme-color" content="#F5F4F0" />
     <meta name="apple-mobile-web-app-title" content="Razan" />
 
-    <!-- Preload Variable Fonts Above the Fold -->
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      href="/portfolio/fonts/inter-tight-latin-wght-normal.woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      href="/portfolio/fonts/instrument-serif-latin-400-italic.woff2"
-      crossorigin
-    />
-
-    <!-- Critical Font Face & Visibility Styles -->
+    <!-- Critical Visibility Styles (fonts loaded once via bundled @fontsource packages) -->
     <style>
-      @font-face {
-        font-family: "Inter Tight Variable";
-        font-style: normal;
-        font-display: block;
-        font-weight: 100 900;
-        src: url("/portfolio/fonts/inter-tight-latin-wght-normal.woff2") format("woff2-variations");
+      html.is-home-paint,
+      html.is-home-paint body {
+        background-color: #111111;
       }
 
-      @font-face {
-        font-family: "Instrument Serif";
-        font-style: italic;
-        font-display: block;
-        font-weight: 400;
-        src: url("/portfolio/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
-      }
-
-      @font-face {
-        font-family: "Inter Tight Fallback";
-        src: local("Arial");
-        size-adjust: 96%;
-        ascent-override: 94%;
-        descent-override: 24%;
-        line-gap-override: 0%;
-      }
-
-      html:not(.fonts-ready) #root {
+      html:not(.is-home-paint):not(.fonts-ready) #root {
         visibility: hidden;
-      }
-
-      .preloader-initial-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 2000;
-        background-color: #F5F4F0;
-        pointer-events: none;
       }
     </style>
 
-    <!-- Fonts Ready & Initial Preloader Failsafe Script -->
+    <!-- Fonts Ready & First-Paint Background Script -->
     <script>
       (function () {
         var markFontsReady = function () {
           if (document.documentElement.classList.contains('fonts-ready')) return;
           document.documentElement.classList.add('fonts-ready');
           window.__fontsReady = true;
-          window.dispatchEvent(new CustomEvent('fonts:ready'));
+          try {
+            window.dispatchEvent(new CustomEvent('fonts:ready'));
+          } catch (e) {}
         };
 
-        // 1200ms failsafe timer so the page can never stay hidden
+        var isHome = false;
+        try {
+          var p = window.location.pathname;
+          isHome = p === '/' || p === '/portfolio/' || p === '/portfolio' || p === '/portfolio/index.html';
+        } catch (e) {
+          isHome = false;
+        }
+
+        if (isHome) {
+          document.documentElement.classList.add('is-home-paint');
+        } else {
+          document.documentElement.classList.add('hero-done');
+        }
+
+        // 1200ms failsafe timer so #root can never stay visibility: hidden
         var failsafeTimer = setTimeout(markFontsReady, 1200);
 
-        if (document.fonts && document.fonts.load) {
-          Promise.all([
-            document.fonts.load('300 1em "Inter Tight Variable"'),
-            document.fonts.load('250 1em "Inter Tight Variable"'),
-            document.fonts.load('italic 1em "Instrument Serif"'),
-            document.fonts.ready,
-          ])
-            .then(function () {
-              clearTimeout(failsafeTimer);
-              markFontsReady();
-            })
-            .catch(function () {
-              clearTimeout(failsafeTimer);
-              markFontsReady();
-            });
-        } else {
+        try {
+          if (document.fonts && document.fonts.load) {
+            Promise.all([
+              document.fonts.load('300 1em "Inter Tight Variable"'),
+              document.fonts.load('200 1em "Inter Tight Variable"'),
+              document.fonts.load('italic 1em "Instrument Serif"'),
+              document.fonts.ready,
+            ])
+              .then(function () {
+                clearTimeout(failsafeTimer);
+                markFontsReady();
+              })
+              .catch(function () {
+                clearTimeout(failsafeTimer);
+                markFontsReady();
+              });
+          } else {
+            clearTimeout(failsafeTimer);
+            markFontsReady();
+          }
+        } catch (e) {
+          clearTimeout(failsafeTimer);
           markFontsReady();
         }
 
-        // Hide preloader overlay if not home or already seen or reduced motion
-        try {
-          var p = window.location.pathname;
-          var isHome = p === '/' || p === '/portfolio/' || p === '/portfolio';
-          var seen = sessionStorage.getItem('preloader_seen') === 'true';
-          var reduced =
-            window.matchMedia &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (!isHome || seen || reduced) {
-            var el = document.getElementById('preloader-overlay');
-            if (el) el.style.display = 'none';
+        setTimeout(function () {
+          markFontsReady();
+          if (!isHome) {
+            document.documentElement.classList.add('hero-done');
           }
-        } catch (e) {}
+        }, 1500);
       })();
     </script>
 
     <!-- Open Graph (Static for crawlers) -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Razan Azizieh, Front-end Developer" />
+    <meta property="og:site_name" content="Razan Azizieh" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Razan Azizieh — Developer" />
     <meta
       property="og:description"
-      content="Razan Azizieh is a Front-end Developer with a background in mathematics and informatics, building interfaces with React and distributed systems."
+      content="Developer in Damascus building React interfaces with an eye for detail. Background in mathematics and computer science."
     />
     <meta property="og:url" content="https://razanazizieh.github.io/portfolio/" />
     <meta property="og:image" content="https://razanazizieh.github.io/portfolio/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Razan Azizieh — Front-end Developer" />
+    <meta property="og:image:alt" content="Razan Azizieh — Developer" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Razan Azizieh, Front-end Developer" />
+    <meta name="twitter:title" content="Razan Azizieh — Developer" />
     <meta
       name="twitter:description"
-      content="Razan Azizieh is a Front-end Developer with a background in mathematics and informatics, building interfaces with React and distributed systems."
+      content="Developer in Damascus building React interfaces with an eye for detail. Background in mathematics and computer science."
     />
     <meta name="twitter:image" content="https://razanazizieh.github.io/portfolio/og.png" />
+    <meta name="twitter:image:alt" content="Razan Azizieh — Developer" />
 
-    <!-- JSON-LD Structured Data: Person -->
+    <!-- JSON-LD Structured Data: Person & WebSite -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Razan Azizieh",
-      "jobTitle": "Front-end Developer",
-      "url": "https://razanazizieh.github.io/portfolio/",
-      "sameAs": [
-        "https://linkedin.com/in/razanazizieh",
-        "https://github.com/razanazizieh"
-      ],
-      "knowsAbout": [
-        "React",
-        "TypeScript",
-        "Distributed systems"
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://razanazizieh.github.io/portfolio/#person",
+          "name": "Razan Azizieh",
+          "jobTitle": "Developer",
+          "url": "https://razanazizieh.github.io/portfolio/",
+          "email": "mailto:razan_az@outlook.com",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Damascus",
+            "addressCountry": "SY"
+          },
+          "sameAs": [
+            "https://linkedin.com/in/razanazizieh",
+            "https://github.com/razanazizieh"
+          ],
+          "knowsAbout": [
+            "React",
+            "TypeScript",
+            "JavaScript",
+            "Distributed systems",
+            "Front-end architecture"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://razanazizieh.github.io/portfolio/#website",
+          "url": "https://razanazizieh.github.io/portfolio/",
+          "name": "Razan Azizieh — Developer",
+          "description": "Developer in Damascus building React interfaces with an eye for detail. Background in mathematics and computer science.",
+          "inLanguage": "en",
+          "author": {
+            "@id": "https://razanazizieh.github.io/portfolio/#person"
+          }
+        }
       ]
     }
     </script>
-    <script type="module" crossorigin src="/portfolio/assets/index-DXMAaiqd.js"></script>
-    <link rel="modulepreload" crossorigin href="/portfolio/assets/vendor-6uJXN30m.js">
-    <link rel="modulepreload" crossorigin href="/portfolio/assets/motion-vendor-DR8F_j-P.js">
+    <script type="module" crossorigin src="/portfolio/assets/index-BTzV8Jbk.js"></script>
+    <link rel="modulepreload" crossorigin href="/portfolio/assets/vendor-zf_GyOTN.js">
+    <link rel="modulepreload" crossorigin href="/portfolio/assets/motion-vendor-DrlhpZZo.js">
     <link rel="stylesheet" crossorigin href="/portfolio/assets/motion-vendor-BNWJ7Zcm.css">
-    <link rel="stylesheet" crossorigin href="/portfolio/assets/index-DpaaZFRs.css">
+    <link rel="stylesheet" crossorigin href="/portfolio/assets/index-BePCI2By.css">
   </head>
-  <body class="bg-[#F5F4F0] text-[#0A0A0A] antialiased">
-    <div id="preloader-overlay" class="preloader-initial-overlay"></div>
-    <div id="root"></div>
+  <body class="bg-[#F5F4F0] text-[#111111] antialiased">
+    <div id="root"></div>
   </body>
 </html>
