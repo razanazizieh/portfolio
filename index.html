@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Primary Metadata -->
+    <script>
+      // Suppress Vite HMR / WebSocket errors in iframe environment
+      window.addEventListener('error', function (e) {
+        if (
+          e.message &&
+          (e.message.includes('send was called before connect') ||
+           e.message.includes('WebSocket') ||
+           e.message.includes('[vite]'))
+        ) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        if (
+          e.reason &&
+          typeof e.reason.message === 'string' &&
+          (e.reason.message.includes('send was called before connect') ||
+           e.reason.message.includes('WebSocket') ||
+           e.reason.message.includes('[vite]'))
+        ) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
+      });
+    </script>
+    <title>Razan Azizieh — Developer</title>
+    <meta
+      name="description"
+      content="Developer in Damascus building React interfaces with an eye for detail. Background in mathematics and computer science."
+    />
+    <meta name="author" content="Razan Azizieh" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://razanazizieh.github.io/portfolio/" />
+
+    <!-- Favicons & App Icons -->
+    <link rel="icon" href="%BASE_URL%favicon.ico?v=8" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg?v=8" />
+    <link rel="icon" type="image/png" sizes="96x96" href="%BASE_URL%favicon-96x96.png?v=8" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png?v=8" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest?v=8" />
+    <meta name="theme-color" content="#F5F4F0" />
+    <meta name="apple-mobile-web-app-title" content="Razan" />
+
+    <!-- Critical Visibility Styles (fonts loaded once via bundled @fontsource packages) -->
+    <style>
+      html.is-home-paint,
+      html.is-home-paint body {
+        background-color: #111111;
+      }
+
+      html:not(.is-home-paint):not(.fonts-ready) #root {
+        visibility: hidden;
+      }
+    </style>
+
+    <!-- Fonts Ready & First-Paint Background Script -->
+    <script>
+      (function () {
+        var markFontsReady = function () {
+          if (document.documentElement.classList.contains('fonts-ready')) return;
+          document.documentElement.classList.add('fonts-ready');
+          window.__fontsReady = true;
+          try {
+            window.dispatchEvent(new CustomEvent('fonts:ready'));
+          } catch (e) {}
+        };
+
+        var isHome = false;
+        try {
+          var p = window.location.pathname;
+          isHome = p === '/' || p === '/portfolio/' || p === '/portfolio' || p === '/portfolio/index.html';
+        } catch (e) {
+          isHome = false;
+        }
+
+        if (isHome) {
+          document.documentElement.classList.add('is-home-paint');
+        } else {
+          document.documentElement.classList.add('hero-done');
+        }
+
+        // 1200ms failsafe timer so #root can never stay visibility: hidden
+        var failsafeTimer = setTimeout(markFontsReady, 1200);
+
+        try {
+          if (document.fonts && document.fonts.load) {
+            Promise.all([
+              document.fonts.load('300 1em "Inter Tight Variable"'),
+              document.fonts.load('200 1em "Inter Tight Variable"'),
+              document.fonts.load('italic 1em "Instrument Serif"'),
+              document.fonts.ready,
+            ])
+              .then(function () {
+                clearTimeout(failsafeTimer);
+                markFontsReady();
+              })
+              .catch(function () {
+                clearTimeout(failsafeTimer);
+                markFontsReady();
+              });
+          } else {
+            clearTimeout(failsafeTimer);
+            markFontsReady();
+          }
+        } catch (e) {
+          clearTimeout(failsafeTimer);
+          markFontsReady();
+        }
+
+        setTimeout(function () {
+          markFontsReady();
+          if (!isHome) {
+            document.documentElement.classList.add('hero-done');
+          }
+        }, 1500);
+      })();
+    </script>
+
+    <!-- Open Graph (Static for crawlers) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Razan Azizieh" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Razan Azizieh — Developer" />
+    <meta
+      property="og:description"
+      content="Developer in Damascus building React interfaces with an eye for detail. Background in mathematics and computer science."
+    />
+    <meta property="og:url" content="https://razanazizieh.github.io/portfolio/" />
+    <meta property="og:image" content="https://razanazizieh.github.io/portfolio/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Razan Azizieh — Developer" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Razan Azizieh — Developer" />
+    <meta
+      name="twitter:description"
+      content="Developer in Damascus building React interfaces with an eye for detail. Background in mathematics and computer science."
+    />
+    <meta name="twitter:image" content="https://razanazizieh.github.io/portfolio/og.png" />
+    <meta name="twitter:image:alt" content="Razan Azizieh — Developer" />
+
+    <!-- JSON-LD Structured Data: Person & WebSite -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://razanazizieh.github.io/portfolio/#person",
+          "name": "Razan Azizieh",
+          "jobTitle": "Developer",
+          "url": "https://razanazizieh.github.io/portfolio/",
+          "email": "mailto:razan_az@outlook.com",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Damascus",
+            "addressCountry": "SY"
+          },
+          "sameAs": [
+            "https://linkedin.com/in/razanazizieh",
+            "https://github.com/razanazizieh"
+          ],
+          "knowsAbout": [
+            "React",
+            "TypeScript",
+            "JavaScript",
+            "Distributed systems",
+            "Front-end architecture"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://razanazizieh.github.io/portfolio/#website",
+          "url": "https://razanazizieh.github.io/portfolio/",
+          "name": "Razan Azizieh — Developer",
+          "description": "Developer in Damascus building React interfaces with an eye for detail. Background in mathematics and computer science.",
+          "inLanguage": "en",
+          "author": {
+            "@id": "https://razanazizieh.github.io/portfolio/#person"
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body class="bg-[#F5F4F0] text-[#111111] antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+node_modules
+dist
+.env*
+*.local
+.DS_Store
+*.log
+.vscode
+!.vscode/extensions.json
+coverage
+.vercel
+.idea
+*.tsbuildinfo
+.aistudio
