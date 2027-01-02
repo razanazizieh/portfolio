@@ -24,12 +24,11 @@ const REVEAL_OFF = 0;
  * - #F5F4F0 / #111111 only, no divider lines, arrows, or underlines
  * - Left vertical rotated edge label
  * - Heading "Got something to build?" + subtitle
- * - Small metadata row with only Location and Status (email & socials live in the dark footer)
  * - Scroll-triggered sequential reveal on desktop (no premature off-screen timer);
  *   resets cleanly when scrolled back above so re-entry replays smoothly
  */
 export default function Contact() {
-  const { headline, sentence, location } = siteContent.contact;
+  const { headline, sentence } = siteContent.contact;
   const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -168,37 +167,6 @@ export default function Contact() {
             </p>,
             0.32
           )}
-        </div>
-
-        {/* 3. Bottom Metadata Row: Location and Status only */}
-        <div className="pt-4 flex-shrink-0">
-          <dl className="m-0 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 max-w-xl">
-            {renderItem(
-              <>
-                <dt className="text-[11px] uppercase tracking-[0.09em] text-[#111111]/55 mb-1.5">
-                  Location
-                </dt>
-                <dd className="m-0 text-[11px] uppercase tracking-[0.05em] leading-[1.45] text-[#111111]">
-                  {location}
-                </dd>
-              </>,
-              0.52,
-              "min-w-0"
-            )}
-
-            {renderItem(
-              <>
-                <dt className="text-[11px] uppercase tracking-[0.09em] text-[#111111]/55 mb-1.5">
-                  Status
-                </dt>
-                <dd className="m-0 text-[11px] uppercase tracking-[0.05em] leading-[1.45] text-[#111111]">
-                  {siteContent.hero.availability}
-                </dd>
-              </>,
-              0.64,
-              "min-w-0"
-            )}
-          </dl>
         </div>
       </div>
       </div>

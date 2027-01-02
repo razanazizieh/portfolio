@@ -290,16 +290,16 @@ export default function NotFound() {
         This page doesn&apos;t exist.
       </p>
 
-      {/* 3. One crisp primary CTA matching Hero monochrome identity */}
+      {/* 3. One calm borderless action matching Hero and site-wide buttons */}
       <div style={revealFade(600)}>
         <Link
           to="/"
           aria-label="Back home"
-          className="inline-flex items-center justify-center min-h-[48px] px-8 py-3 bg-[#F5F4F0] text-[#111111] border border-[#F5F4F0] hover:bg-transparent hover:text-[#F5F4F0] text-[var(--t-ui)] no-underline whitespace-nowrap transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5F4F0]"
+          className="inline-flex items-center justify-center min-h-[44px] px-2 text-[var(--t-ui)] leading-[1.4] tracking-normal text-[#F5F4F0] hover:text-[#F5F4F0]/65 no-underline whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5F4F0]"
           style={{
             fontFamily: "var(--font-sans)",
-            fontWeight: 400,
-            fontVariationSettings: "'wght' 400",
+            fontWeight: 350,
+            fontVariationSettings: "'wght' 350",
           }}
         >
           <TS>Back home</TS>
