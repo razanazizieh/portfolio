@@ -315,6 +315,7 @@ export default function Hero() {
       {/* Shrinking #111111 dark Hero card over the #F5F4F0 paper canvas */}
       <div
         ref={surfaceRef}
+        style={{ contain: "layout style" }}
         className={
           isStacked
             ? "relative isolate w-full h-full bg-[#111111] overflow-clip will-change-transform origin-top flex flex-col justify-between"
@@ -328,7 +329,7 @@ export default function Hero() {
         >
           {/* Identity anchor — larger display scale so the name commands clear hierarchy */}
           <div className="flex flex-col items-start gap-2 shrink-0">
-            <div className="overflow-hidden py-2 -my-2">
+            <div className="overflow-hidden py-2 -my-2 min-h-[calc(1.65rem*0.94+1rem)]">
               <button
                 type="button"
                 onClick={handleAboutClick}
@@ -345,17 +346,17 @@ export default function Hero() {
                 </TS>
               </button>
             </div>
-            <div className="overflow-hidden py-0.5 -my-0.5">
+            <div className="overflow-hidden py-0.5 -my-0.5 min-h-[calc(1.4em+0.25rem)]">
               <span
-                className="block text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[#F5F4F0]/72"
+                className="block text-[10px] sm:text-[11px] leading-[1.4] uppercase tracking-[0.12em] text-[#F5F4F0]/72"
                 style={revealMask(170, 820)}
               >
                 Front-end developer
               </span>
             </div>
-            <div className="overflow-hidden py-0.5 -my-0.5">
+            <div className="overflow-hidden py-0.5 -my-0.5 min-h-[calc(1.4em+0.25rem)] [@media(max-height:520px)]:min-h-0">
               <span
-                className="block text-[10px] sm:text-[10.5px] uppercase tracking-[0.12em] text-[#F5F4F0]/58 [@media(max-height:520px)]:hidden"
+                className="block text-[10px] sm:text-[10.5px] leading-[1.4] uppercase tracking-[0.12em] text-[#F5F4F0]/58 [@media(max-height:520px)]:hidden"
                 style={revealMask(220, 820)}
               >
                 Expanding · Back end &amp; APIs
@@ -388,7 +389,7 @@ export default function Hero() {
         <div
           ref={posterStageRef}
           aria-hidden="true"
-          className="pointer-events-none relative w-full flex-1 min-h-0 flex flex-col justify-center sm:justify-end px-0 pb-1 sm:pb-[2svh] [@media(max-height:520px)]:justify-center [@media(max-height:520px)]:pb-0 select-none overflow-x-clip"
+          className="pointer-events-none relative w-full flex-1 min-h-[180px] sm:min-h-[200px] [@media(max-height:520px)]:min-h-0 flex flex-col justify-center sm:justify-end px-0 pb-1 sm:pb-[2svh] [@media(max-height:520px)]:justify-center [@media(max-height:520px)]:pb-0 select-none overflow-x-clip"
         >
           {isMobilePortrait ? (
             <div className="w-full flex flex-col items-center justify-center leading-[0.82]">

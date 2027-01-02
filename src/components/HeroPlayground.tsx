@@ -230,6 +230,8 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
     const rippleCounterRef = useRef(0);
     const spawnRippleRef = useRef<(x: number, y: number, kind?: "click" | "impact") => void>(() => {});
     const enteredRef = useRef<boolean>(entered);
+    const ensureInitRef = useRef<() => void>(() => {});
+    const startLoopRef = useRef<() => void>(() => {});
 
     modeRef.current = mode;
     enteredRef.current = entered;
@@ -328,6 +330,8 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
       ref,
       () => ({
         shake: () => {
+          ensureInitRef.current();
+          startLoopRef.current();
           const { w, h } = boundsRef.current;
           const cx = w * 0.5;
           const cy = h * 0.44;
@@ -345,18 +349,25 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
           }
         },
         reset: () => {
+          ensureInitRef.current();
           initializeBodies(!reducedMotion, !reducedMotion);
+          if (!reducedMotion) {
+            startLoopRef.current();
+          }
         },
       }),
       [initializeBodies, reducedMotion]
     );
 
-    // Re-trigger the graceful top-drop once Hero reveal starts (after HeroSplash clears)
+    // Re-trigger the graceful top-drop and wake the physics loop once Hero reveal starts
     useEffect(() => {
-      if (!entered || reducedMotion || hasDroppedRef.current) return;
-      if (bodiesRef.current.length === 0) return;
-      hasDroppedRef.current = true;
-      initializeBodies(true, true);
+      if (!entered || reducedMotion) return;
+      ensureInitRef.current();
+      if (!hasDroppedRef.current && bodiesRef.current.length > 0) {
+        hasDroppedRef.current = true;
+        initializeBodies(true, true);
+      }
+      startLoopRef.current();
     }, [entered, initializeBodies, reducedMotion]);
 
     useEffect(() => {
@@ -381,30 +392,28 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
         };
       };
 
-      let initRafId: number | null = requestAnimationFrame(() => {
-        initRafId = null;
-        if (!stageRef.current) return;
-        measure();
-        if (enteredRef.current && !reducedMotion) {
-          hasDroppedRef.current = true;
-          initializeBodies(true, true);
-        } else {
-          initializeBodies(!reducedMotion, false);
-        }
-      });
-
-      if (reducedMotion) {
-        const onResizeStatic = () => {
-          measure();
-          initializeBodies(false);
-        };
-        window.addEventListener("resize", onResizeStatic, { passive: true });
-        return () => window.removeEventListener("resize", onResizeStatic);
-      }
-
       let isDisposed = false;
+      let isInitialized = false;
       let rafId: number | null = null;
+      let initRafId: number | null = null;
+      let idleHandle: number | null = null;
+      let timeoutHandle: number | null = null;
       let lastTime = performance.now();
+
+      const clearDeferredInit = () => {
+        if (initRafId !== null) {
+          cancelAnimationFrame(initRafId);
+          initRafId = null;
+        }
+        if (idleHandle !== null && typeof window.cancelIdleCallback === "function") {
+          window.cancelIdleCallback(idleHandle);
+          idleHandle = null;
+        }
+        if (timeoutHandle !== null) {
+          window.clearTimeout(timeoutHandle);
+          timeoutHandle = null;
+        }
+      };
 
       const stepPhysics = (dt: number, now: number) => {
         const bodies = bodiesRef.current;
@@ -652,7 +661,13 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
         rafId = requestAnimationFrame(loop);
       };
 
-      rafId = requestAnimationFrame(loop);
+      const startLoop = () => {
+        if (isDisposed || reducedMotion || rafId !== null) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(loop);
+      };
+
+      startLoopRef.current = startLoop;
 
       const onResize = () => {
         const wasMobile = boundsRef.current.mobile;
@@ -750,21 +765,86 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
         pointerRef.current.inside = false;
       };
 
-      window.addEventListener("resize", onResize, { passive: true });
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-      window.addEventListener("pointerup", onPointerUp);
-      window.addEventListener("pointercancel", onPointerUp);
-      document.addEventListener("pointerleave", onPointerLeave);
+      const onResizeStatic = () => {
+        measure();
+        initializeBodies(false);
+      };
+
+      const ensureInteractiveInit = () => {
+        if (isDisposed || isInitialized || !stageRef.current) return;
+        isInitialized = true;
+        clearDeferredInit();
+
+        measure();
+        if (enteredRef.current && !reducedMotion) {
+          hasDroppedRef.current = true;
+          initializeBodies(true, true);
+        } else {
+          initializeBodies(!reducedMotion, false);
+        }
+
+        if (reducedMotion) {
+          window.addEventListener("resize", onResizeStatic, { passive: true });
+          return;
+        }
+
+        window.addEventListener("resize", onResize, { passive: true });
+        window.addEventListener("pointermove", onPointerMove, { passive: true });
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerUp);
+        document.addEventListener("pointerleave", onPointerLeave);
+
+        if (enteredRef.current) {
+          startLoop();
+        }
+      };
+
+      ensureInitRef.current = ensureInteractiveInit;
+
+      // Defer non-immediate interactive setup until after first paint / idle
+      if (reducedMotion) {
+        initRafId = requestAnimationFrame(() => {
+          initRafId = null;
+          ensureInteractiveInit();
+        });
+      } else {
+        initRafId = requestAnimationFrame(() => {
+          initRafId = null;
+          if (isDisposed || isInitialized) return;
+          if (typeof window.requestIdleCallback === "function") {
+            idleHandle = window.requestIdleCallback(
+              () => {
+                idleHandle = null;
+                ensureInteractiveInit();
+              },
+              { timeout: 220 }
+            );
+          } else {
+            timeoutHandle = window.setTimeout(() => {
+              timeoutHandle = null;
+              ensureInteractiveInit();
+            }, 60);
+          }
+        });
+      }
 
       return () => {
         isDisposed = true;
-        if (initRafId !== null) cancelAnimationFrame(initRafId);
+        clearDeferredInit();
         if (rafId !== null) cancelAnimationFrame(rafId);
-        window.removeEventListener("resize", onResize);
-        window.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerup", onPointerUp);
-        window.removeEventListener("pointercancel", onPointerUp);
-        document.removeEventListener("pointerleave", onPointerLeave);
+        ensureInitRef.current = () => {};
+        startLoopRef.current = () => {};
+        if (isInitialized) {
+          if (reducedMotion) {
+            window.removeEventListener("resize", onResizeStatic);
+          } else {
+            window.removeEventListener("resize", onResize);
+            window.removeEventListener("pointermove", onPointerMove);
+            window.removeEventListener("pointerup", onPointerUp);
+            window.removeEventListener("pointercancel", onPointerUp);
+            document.removeEventListener("pointerleave", onPointerLeave);
+          }
+        }
       };
     }, [applyDomTransform, initializeBodies, isCoveredRef, navigate, reducedMotion]);
 
@@ -807,6 +887,8 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
         }
         e.stopPropagation();
         setHasInteracted(true);
+        ensureInitRef.current();
+        startLoopRef.current();
         const stage = stageRef.current;
         const b = bodiesRef.current.find((item) => item.id === id);
         if (!stage || !b) return;

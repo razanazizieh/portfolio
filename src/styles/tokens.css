@@ -18,8 +18,8 @@
   --color-muted: var(--ink-2);
 
   /* Typography Fonts */
-  --font-sans: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
-  --font-serif: "Instrument Serif", serif;
+  --font-sans: "Inter Tight Variable", "Inter Tight", "Inter Tight Fallback", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
   --font-arabic: "Amiri", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 

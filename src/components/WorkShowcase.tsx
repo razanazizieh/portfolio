@@ -205,14 +205,20 @@ function WorkPosterCard({
               <Link
                 to={`/work/${project.slug}`}
                 aria-label={`View project: ${project.title}`}
+                style={
+                  project.imageWidth && project.imageHeight
+                    ? { aspectRatio: `${project.imageWidth} / ${project.imageHeight}` }
+                    : undefined
+                }
                 className="work-poster-media-link block relative w-full bg-[#F5F4F0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
               >
-                <MediaReveal className="w-full" innerClassName="w-full relative">
+                <MediaReveal className="w-full h-full" innerClassName="w-full h-full relative">
                   <ProjectMedia
                     project={project}
                     mode="overlay"
                     loading="lazy"
                     fetchPriority="auto"
+                    imgClassName="work-poster-media block w-full h-full object-contain"
                     sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1600px) 48vw, 720px"
                   />
                 </MediaReveal>

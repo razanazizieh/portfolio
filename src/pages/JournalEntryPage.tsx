@@ -180,7 +180,11 @@ export function JournalEntryPage() {
               case "image":
                 return block.src ? (
                   <figure key={`block-${idx}`} className="m-0 my-8">
-                    <MediaReveal delay={blockDelay}>
+                    <MediaReveal
+                      delay={blockDelay}
+                      className="w-full aspect-[1376/768]"
+                      innerClassName="w-full h-full relative"
+                    >
                       <img
                         src={asset(block.src)}
                         alt={block.alt || entry.title}
@@ -188,7 +192,7 @@ export function JournalEntryPage() {
                         height={768}
                         loading="eager"
                         decoding="async"
-                        className="w-full h-auto block select-none"
+                        className="w-full h-full object-cover block select-none"
                       />
                     </MediaReveal>
                     {block.caption && (

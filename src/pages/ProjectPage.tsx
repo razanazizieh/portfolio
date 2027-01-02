@@ -236,6 +236,11 @@ export default function ProjectPage() {
       <section
         data-theme="light"
         aria-label="Project Hero Media"
+        style={
+          !hasVideo && !imageError && project.imageWidth && project.imageHeight
+            ? { aspectRatio: `${project.imageWidth} / ${project.imageHeight}` }
+            : undefined
+        }
         className="w-full overflow-hidden bg-[#ECEAE4] relative isolate mount-clip-reveal"
       >
         {hasVideo || (!imageError && project.image) ? (
@@ -246,7 +251,7 @@ export default function ProjectPage() {
             fetchPriority="high"
             observeVisibility={true}
             onImageError={() => setImageError(true)}
-            imgClassName="block w-full h-auto relative z-10"
+            imgClassName="block w-full h-full object-contain relative z-10"
             imgStyle={{ transform: "none", filter: "none" }}
             videoClassName="block w-full h-auto relative z-10"
             videoStyle={{ transform: "none", filter: "none" }}

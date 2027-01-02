@@ -6,11 +6,50 @@
 @import "./styles/tokens.css";
 @import "tailwindcss";
 
+/* Metric-matched local fallback faces to prevent CLS during font-display: swap.
+   Derived from shipped .woff2 OS/2 metrics:
+   - Inter Tight Variable: upm 2048, sTypoAsc 1984 (96.88%), sTypoDesc -494 (24.12%), gap 0
+   - Instrument Serif:     upm 1000, sTypoAsc 990 (99.00%),  sTypoDesc -310 (31.00%), gap 0 */
+@font-face {
+  font-family: "Inter Tight Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 94.3%;
+  ascent-override: 102.73%;
+  descent-override: 25.58%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("Georgia");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 83.75%;
+  ascent-override: 118.21%;
+  descent-override: 37.01%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic"), local("Georgia Italic");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 90.88%;
+  ascent-override: 108.93%;
+  descent-override: 34.11%;
+  line-gap-override: 0%;
+}
+
 @theme {
   --color-ink: #141414;
   --color-ink-2: #44443F;
-  --font-sans: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
-  --font-serif: "Instrument Serif", serif;
+  --font-sans: "Inter Tight Variable", "Inter Tight", "Inter Tight Fallback", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
   --font-arabic: "Amiri", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -332,7 +371,7 @@ body[data-mobile-menu="open"] [data-scroll-progress] {
 }
 
 .font-editorial-italic {
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
   font-style: italic;
   font-weight: 400;
 }
@@ -363,7 +402,7 @@ body[data-mobile-menu="open"] [data-scroll-progress] {
 }
 
 .ts-b {
-  font-family: 'Instrument Serif', serif;
+  font-family: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
   font-style: italic;
   font-size: 1.0em;
   line-height: 1.1;

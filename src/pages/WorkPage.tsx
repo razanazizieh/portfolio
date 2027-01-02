@@ -145,15 +145,21 @@ function WorkPageRow({ project, index }: WorkPageRowProps) {
             <Link
               to={`/work/${project.slug}`}
               aria-label={`Open project: ${project.title}`}
-              style={{ mixBlendMode: "multiply" }}
+              style={{
+                mixBlendMode: "multiply",
+                ...(project.imageWidth && project.imageHeight
+                  ? { aspectRatio: `${project.imageWidth} / ${project.imageHeight}` }
+                  : {}),
+              }}
               className="work-poster-media-link block relative w-full bg-[#F5F4F0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
             >
-              <MediaReveal className="w-full" innerClassName="w-full relative">
+              <MediaReveal className="w-full h-full" innerClassName="w-full h-full relative">
                 <ProjectMedia
                   project={project}
                   mode="overlay"
                   loading={index === 0 ? "eager" : "lazy"}
                   fetchPriority={index === 0 ? "high" : "auto"}
+                  imgClassName="work-poster-media block w-full h-full object-contain"
                 />
               </MediaReveal>
             </Link>
