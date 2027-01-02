@@ -229,8 +229,10 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
     const [hasInteracted, setHasInteracted] = useState(false);
     const rippleCounterRef = useRef(0);
     const spawnRippleRef = useRef<(x: number, y: number, kind?: "click" | "impact") => void>(() => {});
+    const enteredRef = useRef<boolean>(entered);
 
     modeRef.current = mode;
+    enteredRef.current = entered;
 
     const spawnRipple = useCallback((x: number, y: number, kind: "click" | "impact" = "click") => {
       const id = ++rippleCounterRef.current;
@@ -379,13 +381,17 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
         };
       };
 
-      measure();
-      if (entered && !reducedMotion) {
-        hasDroppedRef.current = true;
-        initializeBodies(true, true);
-      } else {
-        initializeBodies(!reducedMotion, false);
-      }
+      let initRafId: number | null = requestAnimationFrame(() => {
+        initRafId = null;
+        if (!stageRef.current) return;
+        measure();
+        if (enteredRef.current && !reducedMotion) {
+          hasDroppedRef.current = true;
+          initializeBodies(true, true);
+        } else {
+          initializeBodies(!reducedMotion, false);
+        }
+      });
 
       if (reducedMotion) {
         const onResizeStatic = () => {
@@ -639,7 +645,7 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
         const dt = Math.min(0.032, Math.max(0.004, (now - lastTime) / 1000));
         lastTime = now;
 
-        if (!isCoveredRef.current) {
+        if (enteredRef.current && !isCoveredRef.current && bodiesRef.current.length > 0) {
           stepPhysics(dt, now);
         }
 
@@ -752,6 +758,7 @@ export const HeroPlayground = React.forwardRef<HeroPlaygroundHandle, HeroPlaygro
 
       return () => {
         isDisposed = true;
+        if (initRafId !== null) cancelAnimationFrame(initRafId);
         if (rafId !== null) cancelAnimationFrame(rafId);
         window.removeEventListener("resize", onResize);
         window.removeEventListener("pointermove", onPointerMove);

@@ -211,8 +211,9 @@ function WorkPosterCard({
                   <ProjectMedia
                     project={project}
                     mode="overlay"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchPriority={index === 0 ? "high" : "auto"}
+                    loading="lazy"
+                    fetchPriority="auto"
+                    sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1600px) 48vw, 720px"
                   />
                 </MediaReveal>
               </Link>

@@ -28,6 +28,8 @@ export interface ProjectMediaProps {
   observeVisibility?: boolean;
   /** Optional callback fired when the image fails to load. */
   onImageError?: () => void;
+  /** Responsive sizes attribute paired with project.imageSrcSet. */
+  sizes?: string;
   /** Intrinsic image width for layout stability. */
   width?: number;
   /** Intrinsic image height for layout stability. */
@@ -51,8 +53,9 @@ export function ProjectMedia({
   videoStyle,
   observeVisibility = false,
   onImageError,
-  width = 1920,
-  height = 1080,
+  sizes = "(max-width: 767px) calc(100vw - 40px), (max-width: 1600px) 48vw, 720px",
+  width,
+  height,
 }: ProjectMediaProps) {
   const [videoReady, setVideoReady] = useState(false);
   const [videoError, setVideoError] = useState(false);
@@ -115,10 +118,12 @@ export function ProjectMedia({
       {project.image && (
         <img
           src={project.image}
+          srcSet={project.imageSrcSet}
+          sizes={project.imageSrcSet ? sizes : undefined}
           alt={project.title}
           referrerPolicy="no-referrer"
-          width={width}
-          height={height}
+          width={width ?? project.imageWidth ?? 1920}
+          height={height ?? project.imageHeight ?? 1080}
           loading={loading}
           fetchPriority={fetchPriority}
           decoding="async"

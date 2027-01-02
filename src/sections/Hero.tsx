@@ -186,60 +186,71 @@ export default function Hero() {
     };
   }, [isStacked]);
 
-  // Fit PORTFOLIO (or stacked PORT / FOLIO on mobile portrait) edge-to-edge across every viewport width
+  // Fit PORTFOLIO (or stacked PORT / FOLIO on mobile portrait) edge-to-edge without forced reflows:
+  // Batch all layout reads before any style writes and coalesce triggers into one rAF frame.
   useEffect(() => {
     const stage = posterStageRef.current;
     if (!stage || typeof window === "undefined") return;
 
-    const fitSpan = (
-      el: HTMLSpanElement | null,
-      targetWidth: number,
-      maxSize: number
-    ) => {
-      if (!el) return;
-      const currentSize = parseFloat(window.getComputedStyle(el).fontSize) || 120;
-      const measured = el.offsetWidth;
-      if (measured <= 0) return;
-      const next = Math.min(maxSize, Math.max(40, (targetWidth / measured) * currentSize));
-      if (Number.isFinite(next)) {
-        el.style.fontSize = `${next.toFixed(1)}px`;
-      }
-    };
+    let rafId: number | null = null;
 
     const fitAll = () => {
+      rafId = null;
       const w = stage.clientWidth;
       const h = stage.clientHeight;
       if (w <= 0) return;
       const targetW = w * 0.985;
+
+      const targets: Array<{ el: HTMLSpanElement; maxSize: number }> = [];
       if (isMobilePortrait) {
         const maxStacked = h > 0 ? h * 0.56 : 220;
-        fitSpan(stackedTopRef.current, targetW, maxStacked);
-        fitSpan(stackedBottomRef.current, targetW, maxStacked);
+        if (stackedTopRef.current) targets.push({ el: stackedTopRef.current, maxSize: maxStacked });
+        if (stackedBottomRef.current) targets.push({ el: stackedBottomRef.current, maxSize: maxStacked });
       } else {
         const maxSingle = h > 0 ? h * 1.08 : 560;
-        fitSpan(singleWordRef.current, targetW, maxSingle);
+        if (singleWordRef.current) targets.push({ el: singleWordRef.current, maxSize: maxSingle });
+      }
+
+      // Phase 1: Batch ALL reads before ANY writes
+      const pendingWrites: Array<{ el: HTMLSpanElement; next: number }> = [];
+      for (const { el, maxSize } of targets) {
+        const measured = el.offsetWidth;
+        if (measured <= 0) continue;
+        const currentSize = parseFloat(window.getComputedStyle(el).fontSize) || 120;
+        const next = Math.min(maxSize, Math.max(40, (targetW / measured) * currentSize));
+        if (Number.isFinite(next) && Math.abs(next - currentSize) > 0.5) {
+          pendingWrites.push({ el, next });
+        }
+      }
+
+      // Phase 2: Apply ALL writes together
+      for (const { el, next } of pendingWrites) {
+        el.style.fontSize = `${next.toFixed(1)}px`;
       }
     };
 
-    // Wait one frame and after webfonts load for exact glyph advance width
-    fitAll();
-    const r1 = requestAnimationFrame(fitAll);
+    const scheduleFit = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(fitAll);
+    };
+
+    scheduleFit();
 
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(fitAll);
+      ro = new ResizeObserver(scheduleFit);
       ro.observe(stage);
     }
 
     if (document.fonts?.ready) {
-      document.fonts.ready.then(fitAll).catch(() => {});
+      document.fonts.ready.then(scheduleFit).catch(() => {});
     }
 
-    window.addEventListener("resize", fitAll, { passive: true });
+    window.addEventListener("resize", scheduleFit, { passive: true });
     return () => {
-      cancelAnimationFrame(r1);
+      if (rafId !== null) cancelAnimationFrame(rafId);
       ro?.disconnect();
-      window.removeEventListener("resize", fitAll);
+      window.removeEventListener("resize", scheduleFit);
     };
   }, [isMobilePortrait]);
 
@@ -336,7 +347,7 @@ export default function Hero() {
             </div>
             <div className="overflow-hidden py-0.5 -my-0.5">
               <span
-                className="block text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[#F5F4F0]/60"
+                className="block text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[#F5F4F0]/72"
                 style={revealMask(170, 820)}
               >
                 Front-end developer
@@ -344,7 +355,7 @@ export default function Hero() {
             </div>
             <div className="overflow-hidden py-0.5 -my-0.5">
               <span
-                className="block text-[10px] sm:text-[10.5px] uppercase tracking-[0.12em] text-[#F5F4F0]/40 [@media(max-height:520px)]:hidden"
+                className="block text-[10px] sm:text-[10.5px] uppercase tracking-[0.12em] text-[#F5F4F0]/58 [@media(max-height:520px)]:hidden"
                 style={revealMask(220, 820)}
               >
                 Expanding · Back end &amp; APIs

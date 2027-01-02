@@ -46,6 +46,9 @@ export interface Project {
   liveUrl?: string;
   githubUrl?: string;
   image: string;
+  imageSrcSet?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   video?: ProjectVideo;
   /** Defaults to false; set true only when the hosted video file exists. */
   videoAvailable?: boolean;
@@ -77,6 +80,9 @@ export const PROJECTS: Project[] = [
     liveUrl: "https://razanazizieh.github.io/sarah-portfolio/",
     githubUrl: "https://github.com/razanazizieh/sarah-portfolio",
     image: asset("/assets/aistudio/bilingual-portfolio-website_f47fbb51.webp"),
+    imageSrcSet: `${asset("/assets/aistudio/bilingual-portfolio-website_f47fbb51-640w.webp")} 640w, ${asset("/assets/aistudio/bilingual-portfolio-website_f47fbb51-1024w.webp")} 1024w, ${asset("/assets/aistudio/bilingual-portfolio-website_f47fbb51.webp")} 1901w`,
+    imageWidth: 1901,
+    imageHeight: 991,
     contentVerified: true,
     patternSeed: "bilingual-grid",
     overview: "The site presents a data scientist's background, skills and projects in two languages. It is built with plain HTML, CSS and JavaScript, without a framework.",
@@ -110,6 +116,9 @@ export const PROJECTS: Project[] = [
     liveUrl: "https://razanazizieh.github.io/vortex/",
     githubUrl: "https://github.com/razanazizieh/vortex",
     image: asset("/assets/aistudio/interactive-3d-hero-section_61c4fb48.webp"),
+    imageSrcSet: `${asset("/assets/aistudio/interactive-3d-hero-section_61c4fb48-640w.webp")} 640w, ${asset("/assets/aistudio/interactive-3d-hero-section_61c4fb48-1024w.webp")} 1024w, ${asset("/assets/aistudio/interactive-3d-hero-section_61c4fb48.webp")} 1917w`,
+    imageWidth: 1917,
+    imageHeight: 1078,
     contentVerified: true,
     patternSeed: "vortex-grid",
     overview: "A single hero section that explores a 3D element reacting to the mouse.",
@@ -142,6 +151,9 @@ export const PROJECTS: Project[] = [
     stack: ["React", "JavaScript", "CSS Modules", "REST API"],
     githubUrl: "https://github.com/razanazizieh/articula-app",
     image: asset("/assets/aistudio/article-management-app_e96dfb03.webp"),
+    imageSrcSet: `${asset("/assets/aistudio/article-management-app_e96dfb03-640w.webp")} 640w, ${asset("/assets/aistudio/article-management-app_e96dfb03-1024w.webp")} 1024w, ${asset("/assets/aistudio/article-management-app_e96dfb03.webp")} 1920w`,
+    imageWidth: 1920,
+    imageHeight: 1106,
     video: {
       src: asset("/projects/article-management-app.mp4"),
       poster: asset("/assets/aistudio/article-management-app_e96dfb03.webp"),
